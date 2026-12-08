@@ -73,7 +73,20 @@ jobs:
         run: cd client && flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build release APK
-        run: cd client && flutter build apk --release
+        run: |
+          cd client
+          # GitHub runners occasionally download a corrupt Android NDK zip.
+          # Clear it and retry instead of failing the whole build.
+          for attempt in 1 2 3; do
+            if flutter build apk --release; then
+              exit 0
+            fi
+            echo "APK build failed (attempt $attempt); clearing NDK and retrying"
+            SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            rm -rf "$SDK/ndk"
+            sleep 10
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:

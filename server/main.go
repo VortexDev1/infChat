@@ -489,6 +489,9 @@ func (s *Store) handleMessages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	msgs := s.db.Messages[convID]
+	if msgs == nil {
+		msgs = []*Message{}
+	}
 	// return the messages after `after` (or the last 200)
 	if afterMs > 0 {
 		start := 0

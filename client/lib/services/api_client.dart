@@ -141,7 +141,7 @@ class ApiClient {
     final query = <String, String>{'conversation_id': conversationId};
     if (afterMs != null) query['after'] = '$afterMs';
     final data = await _send('GET', '/api/messages', query: query);
-    final list = data as List<dynamic>;
+    final list = (data as List<dynamic>?) ?? const <dynamic>[];
     return list
         .map((row) => ChatMessage.fromMap(Map<String, dynamic>.from(row as Map)))
         .toList();
