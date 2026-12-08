@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/models.dart';
 import 'api_client.dart';
 
 /// Holds everything that survives app restarts (server URL, login token)
