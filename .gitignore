@@ -1,0 +1,19 @@
+# generated platform folders (CI creates them)
+client/android/
+client/linux/
+
+# Flutter
+.dart_tool/
+build/
+pubspec.lock
+.flutter-plugins*
+
+# server runtime data
+server/chat_data.json
+server/chat_data.json.tmp
+server/friends-chat-server
+
+# IDE
+.idea/
+.vscode/
+*.iml

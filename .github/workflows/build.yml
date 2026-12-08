@@ -1,0 +1,87 @@
+# Builds everything automatically on every push:
+#   - Android APK (install on phones)
+#   - Linux desktop app (x64)
+#   - friends-chat server binaries: linux-amd64 (VPS) + linux-arm64 (Termux)
+#
+# Results appear under the run's "Artifacts" section on GitHub.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # allows manual "Run workflow" button
+
+jobs:
+  server:
+    name: Build server binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Vet
+        run: cd server && go vet ./...
+
+      - name: Build linux-amd64 (VPS)
+        run: cd server && go build -trimpath -ldflags="-s -w" -o ../out/friends-chat-server-linux-amd64 .
+
+      - name: Build linux-arm64 (Termux / Raspberry Pi)
+        run: cd server && GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../out/friends-chat-server-linux-arm64 .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-binaries
+          path: out/
+
+  client:
+    name: Build Android APK + Linux app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android platform files
+        run: cd client && flutter create . --project-name flutter_chat --platforms android
+
+      - name: Allow plain HTTP so http:// server URLs work
+        run: |
+          M=client/android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<application android:usesCleartextTraffic="true"|' "$M"
+          grep -q usesCleartextTraffic "$M"
+
+      - name: Get packages
+        run: cd client && flutter pub get
+
+      - name: Analyze code
+        run: cd client && flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build release APK
+        run: cd client && flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chat-apk
+          path: client/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Install Linux desktop build dependencies
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev
+
+      - name: Build Linux desktop app
+        run: cd client && flutter create . --project-name flutter_chat --platforms linux && flutter build linux --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chat-linux-x64
+          path: client/build/linux/x64/release/bundle/

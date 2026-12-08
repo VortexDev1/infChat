@@ -1,0 +1,23 @@
+name: flutter_chat
+description: Friends Chat — private chat app (Flutter client for friends-chat server).
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0            # talks to the friends-chat server
+  shared_preferences: ^2.2.0   # remembers server URL + login token
+  dynamic_color: ^1.7.0   # Material You wallpaper theming (Android 12+)
+  intl: ^0.19.0           # time formatting
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
