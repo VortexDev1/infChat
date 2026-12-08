@@ -60,16 +60,16 @@ class ApiClient {
       throw ApiException('Cannot reach server: $e');
     }
 
-    Map<String, dynamic> decoded;
+    dynamic decoded;
     try {
-      decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      decoded = jsonDecode(response.body);
     } catch (_) {
       throw ApiException(
           'Server sent an unexpected response (HTTP ${response.statusCode})');
     }
     if (response.statusCode >= 400) {
-      throw ApiException(
-          (decoded['error'] as String?) ?? 'Error HTTP ${response.statusCode}');
+      final message = decoded is Map ? decoded['error'] as String? : null;
+      throw ApiException(message ?? 'Error HTTP ${response.statusCode}');
     }
     return decoded;
   }
